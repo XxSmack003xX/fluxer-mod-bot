@@ -116,7 +116,6 @@ try {
   assert(!msgs['4000003'].some((m) => m.author.id === SPAM)); assert.equal(msgs['4000003'].filter((m) => m.author.id === USER && m.content === 'x').length, 300); ok('user clear: 50 removed, 300 others kept, through 429s');
 
   say('4000001', OWNER, `!rules set Be nice\nNo spam`); await until(() => last('4000001').includes('Saved'), 's');
-  say('4000001', OWNER, '!rules setup <@&3000001>'); await until(() => last('4000001').includes('moderator permissions'), 'staff'); ok('refuses staff role');
   say('4000001', OWNER, '!rules setup'); await until(() => last('4000001').includes('Rules are live'), 'live');
   const rulesMsg = msgs['4000001'].find((m) => m.embeds); assert.match(rulesMsg.embeds[0].description, /^Be nice\nNo spam/);
   const role = roles.find((r) => r.name === 'Member'); const eo = channels['4000001'].permission_overwrites.find((o) => o.id === G);
@@ -151,6 +150,13 @@ try {
   ev('GUILD_MEMBER_REMOVE', { guild_id: G, user: { id: SPAM } }); await until(() => log.some(([m, p]) => m === 'DELETE' && p.endsWith(`✅/${SPAM}`)), 'leave'); ok('leaving resets acceptance');
   child.kill(); members['2000009'] = []; reactions[rulesMsg.id] = [{ id: '2000009' }]; botlog = ''; child = start();
   await until(() => members['2000009'].includes(role.id), 'offline'); ok('reactions made while offline are caught up');
+
+  say('4000002', OWNER, '!rules setup <@&3000001>'); await until(() => last('4000002').includes('Rules are live'), 'staff role');
+  assert.match(last('4000002'), /gets \*\*Mods\*\*[\s\S]*moderator or admin permissions/);
+  ev('MESSAGE_REACTION_ADD', { guild_id: G, channel_id: '4000002', message_id: msgs['4000002'].find((m) => m.embeds).id, user_id: USER, emoji: { id: null, name: '✅' } });
+  await until(() => members[USER].includes('3000001'), 'staff role given'); ok('any role can be used, with a warning');
+  roles.find((r) => r.id === '3000001').permissions = '8';
+  say('4000004', OWNER, '!lock'); await until(() => last('4000004').includes('!confirm'), 'admin role lock'); ok('lock accepts an administrator role');
 } catch (err) {
   console.error('Bot output:\n' + botlog);
   throw err;

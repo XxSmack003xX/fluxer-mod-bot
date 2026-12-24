@@ -43,7 +43,7 @@ const P = {
 };
 const ALL_PERMS = (1n << 64n) - 1n;
 const CLEAR_PERMS = P.VIEW_CHANNEL | P.READ_MESSAGE_HISTORY | P.MANAGE_MESSAGES;
-// A role anyone can get by accepting the rules must never carry any of these.
+// Setup warns when the accept role has any of these, because anyone who accepts gets them.
 const STAFF_PERMS =
   P.KICK_MEMBERS | P.BAN_MEMBERS | P.ADMINISTRATOR | P.MANAGE_CHANNELS | P.MANAGE_GUILD |
   P.MANAGE_MESSAGES | P.MENTION_EVERYONE | P.MANAGE_NICKNAMES | P.MANAGE_ROLES |
@@ -342,9 +342,6 @@ async function pickAcceptRole(guildId, requestedId) {
     return api('POST', `/guilds/${guildId}/roles`, { name: 'Member', permissions: String(P.VIEW_CHANNEL) });
   }
 
-  if (BigInt(role.permissions) & STAFF_PERMS) {
-    throw new UserError(`**${role.name}** has moderator permissions, so I won't hand it out to everyone who accepts the rules. Pick another role.`);
-  }
   const me = await api('GET', `/guilds/${guildId}/members/${botUser.id}`);
   const myTop = Math.max(0, ...roles.filter((r) => me.roles.includes(r.id)).map((r) => r.position));
   if (role.position >= myTop) {
@@ -389,6 +386,9 @@ async function setupRules(msg, args) {
   await deleteMessage(channel.id, msg.id).catch(() => {});
   const note = await send(channel.id,
     `Rules are live. Anyone who accepts gets **${role.name}**.\n` +
+    (BigInt(role.permissions) & STAFF_PERMS
+      ? `⚠️ **${role.name}** has moderator or admin permissions, so everyone who accepts gets those too.\n`
+      : '') +
     (reactionWorks ? '' : `I couldn't add the ${ACCEPT_EMOJI} reaction, so members should type \`${PREFIX}accept\` here instead.\n`) +
     `Next: run \`${PREFIX}lock\` in a staff channel so new people only see this channel until they accept.\n` +
     '(This note disappears in 60 seconds.)');
@@ -497,7 +497,7 @@ async function lockCommand(msg) {
   const roles = await api('GET', `/guilds/${guildId}/roles`);
   const role = roles.find((r) => r.id === data.roleId);
   if (!role) throw new UserError(`The accept role was deleted. Run \`${PREFIX}rules setup\` again.`);
-  if (!has(BigInt(role.permissions), P.VIEW_CHANNEL)) {
+  if (!(BigInt(role.permissions) & (P.VIEW_CHANNEL | P.ADMINISTRATOR))) {
     throw new UserError(`Turn on View Channels for **${role.name}** in Server Settings > Roles first, or people who accept still won't see anything.`);
   }
 

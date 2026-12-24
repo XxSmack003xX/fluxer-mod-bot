@@ -64,7 +64,8 @@ Every clear asks for `!confirm` first. **Deleted messages can't be recovered.** 
 - Server-wide clears cover text, announcement and voice channel chat. They don't go into threads or forums.
 - Someone who leaves and comes back has to accept again.
 - The data folder (`/data` in Docker, `data` otherwise) records who accepted and when. Keep it when you move the bot.
-- The bot refuses to hand out a role that has moderator permissions.
+- You can use any role below the bot's own. If it has moderator permissions, everyone
+  who accepts the rules gets them too, so the bot warns you during setup.
 
 ## If something goes wrong
 
