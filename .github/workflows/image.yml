@@ -1,0 +1,51 @@
+name: Docker image
+
+# Every push to main is built and tested. Publishing a release also pushes the
+# image to ghcr.io/xxsmack003xx/fluxer-mod-bot.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/xxsmack003xx/fluxer-mod-bot
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up the builder
+        run: docker buildx create --use
+
+      - name: Build
+        run: docker buildx build --load -t bot:test .
+
+      - name: Run the tests inside the image
+        run: docker run --rm -v "$PWD/test:/app/test:ro" bot:test node --test
+
+      - name: Check the compose file and the missing-token message
+        run: |
+          docker compose config --quiet
+          docker run --rm bot:test 2>&1 | tee out.txt || true
+          grep -q "Set FLUXER_URL and FLUXER_BOT_TOKEN" out.txt
+
+      - name: Publish
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker buildx build --push --platform linux/amd64,linux/arm64 \
+            -t "$IMAGE:${TAG#v}" -t "$IMAGE:latest" .

@@ -1,0 +1,24 @@
+# Moderation bot for Fluxer. Fill in the two settings marked REQUIRED, then run:
+#   docker compose up -d
+# To update: docker compose pull && docker compose up -d
+# Keep your copy private, because it will hold your bot token.
+name: fluxer-mod-bot
+
+services:
+  bot:
+    image: ghcr.io/xxsmack003xx/fluxer-mod-bot:latest
+    init: true
+    restart: unless-stopped
+    environment:
+      # REQUIRED: the address people use to open your Fluxer server
+      FLUXER_URL: "https://chat.example.com"
+      # REQUIRED: the bot token from your own Fluxer server
+      FLUXER_BOT_TOKEN: ""
+
+      # Start of every command
+      PREFIX: "!"
+    volumes:
+      - mod-data:/data
+
+volumes:
+  mod-data:
