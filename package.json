@@ -1,6 +1,6 @@
 {
   "name": "fluxer-mod-bot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Message clearing and rules acceptance for self-hosted Fluxer servers",
   "type": "module",

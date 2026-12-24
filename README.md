@@ -76,9 +76,9 @@ Every clear asks for `!confirm` first. **Deleted messages can't be recovered.** 
 - **"I'm not allowed to do that":** check the bot's permissions, and that its role
   is above the role it hands out. If your community requires two-factor
   authentication for moderation, the bot's owner may need it turned on too.
-- **It can't write to the data folder:** run
-  `docker compose run --rm --user 0:0 bot chown -R node:node /data`, then
-  `docker compose up -d`.
+- **It can't write to the data folder:** update to the latest image. The bot now
+  fixes the folder's owner when it starts. If you set `user:` in `compose.yaml`,
+  remove it, or give that user write access to the folder yourself.
 
 ## Change the code
 

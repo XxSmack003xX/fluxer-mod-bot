@@ -39,6 +39,20 @@ jobs:
           docker run --rm bot:test 2>&1 | tee out.txt || true
           grep -q "Set FLUXER_URL and FLUXER_BOT_TOKEN" out.txt
 
+      - name: Start with data folders that belong to root
+        run: |
+          mkdir -p "$RUNNER_TEMP/bind" && sudo chown root:root "$RUNNER_TEMP/bind"
+          docker volume create root-owned
+          docker run --rm --user 0:0 -v root-owned:/data bot:test sh -c 'touch /data/old && chown -R root:root /data'
+          for data in "$RUNNER_TEMP/bind" root-owned brand-new; do
+            echo "== $data"
+            docker run --rm -v "$data:/data" -e FLUXER_URL=http://127.0.0.1:9 -e FLUXER_BOT_TOKEN=x bot:test 2>&1 | tee out.txt || true
+            # Getting as far as the network means the data folder was writable.
+            grep -q "Could not reach the Fluxer server" out.txt
+            test "$(docker run --rm -v "$data:/data" bot:test stat -c %U /data/rules.json)" = node
+          done
+          docker run --rm bot:test sh -c 'sed -i "s|node /app/bot.js|id -un|" /app/start.sh && sh /app/start.sh' | grep -x node
+
       - name: Build through the compose file
         run: |
           docker compose build
