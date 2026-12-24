@@ -1,5 +1,7 @@
-# Moderation bot for Fluxer. Fill in the two settings marked REQUIRED, then run:
-#   docker compose up -d
+# Moderation bot for Fluxer. This file is all you need.
+# Fill in the two settings marked REQUIRED, then either:
+#   docker compose up -d            pulls the ready-made image
+#   docker compose up -d --build    builds it from the code on GitHub instead
 # To update: docker compose pull && docker compose up -d
 # Keep your copy private, because it will hold your bot token.
 name: fluxer-mod-bot
@@ -7,6 +9,8 @@ name: fluxer-mod-bot
 services:
   bot:
     image: ghcr.io/xxsmack003xx/fluxer-mod-bot:latest
+    # Only used with --build. To build your own changes, use "build: ." instead.
+    build: https://github.com/XxSmack003xX/fluxer-mod-bot.git#main
     init: true
     restart: unless-stopped
     environment:

@@ -17,11 +17,15 @@ You need Docker with Compose.
 2. Save [`compose.yaml`](compose.yaml) in an empty folder, or paste it into a tool
    like Portainer.
 3. Fill in `FLUXER_URL` and `FLUXER_BOT_TOKEN`.
-4. Run `docker compose up -d`.
+4. Run `docker compose up -d`. Docker pulls the ready-made image from
+   `ghcr.io/xxsmack003xx/fluxer-mod-bot`, for x86 and ARM servers.
 
 `docker compose logs -f` should show `Online as ...`.
 
 To update, run `docker compose pull`, then `docker compose up -d`.
+
+To build the image from the code on GitHub instead of pulling it, run
+`docker compose up -d --build`. You still only need `compose.yaml`.
 
 ### Without Docker
 
@@ -76,8 +80,9 @@ Every clear asks for `!confirm` first. **Deleted messages can't be recovered.** 
   `docker compose run --rm --user 0:0 bot chown -R node:node /data`, then
   `docker compose up -d`.
 
-## Build it yourself
+## Change the code
 
-Clone this repository, then run
-`docker build -t ghcr.io/xxsmack003xx/fluxer-mod-bot:latest .` and
-`docker compose up -d`. Run the tests with `npm test`.
+Clone this repository, change the `build:` line in `compose.yaml` to `build: .`,
+then run `docker compose up -d --build`. Run the tests with `npm test`.
+
+Don't commit `compose.yaml` with your bot token in it.
